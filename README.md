@@ -89,4 +89,4 @@ ar.gob.inta.cl50
 
 ## Licencia
 
-Código abierto. Licencia a definir (ver ESPECIFICACION §16).
+Código abierto. Licencia a definir.
