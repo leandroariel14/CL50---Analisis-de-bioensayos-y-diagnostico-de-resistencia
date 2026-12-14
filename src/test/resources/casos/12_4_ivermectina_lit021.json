@@ -1,0 +1,28 @@
+{
+  "nombre": "Ivermectina LIT 021 (archivo con salto de línea final)",
+  "fuente": "Archivo 'LIT 021-23.data.txt' y captura del software de referencia del 11/12/2026 08.02.54",
+  "especificacion": "§12.4",
+  "opciones": {
+    "modelo": "PROBIT", "log10": true, "respuestaNatural": "ESTIMAR",
+    "heterogeneidad": "SI_H_MAYOR_QUE_1", "replicas": "SEPARADAS",
+    "niveles": ["50", "90", "99"]
+  },
+  "poblaciones": [
+    {
+      "nombre": "LIT 021",
+      "grupos": [[0, 63, 4], [4.0, 305, 14], [5.8, 223, 20], [8.2, 233, 13], [11, 247, 17], [16.8, 206, 66],
+                 [34.3, 141, 74], [43.96, 128, 102], [51.4, 153, 153]],
+      "esperado": {
+        "tratamientoC": "ESTIMADA",
+        "V": { "aa": "0.182777" },
+        "chi2": "55.652", "gl": 6, "H": "9.2753",
+        "dosis": {
+          "50": { "valor": "26.902", "limites": { "0.90": ["21.194", "32.748"], "0.95": ["19.403", "34.647"] }, "sinLimites": ["0.99"] },
+          "90": { "valor": "52.507", "limites": { "0.90": ["41.747", "79.646"], "0.95": ["39.793", "96.385"] }, "sinLimites": ["0.99"] },
+          "99": { "valor": "90.572", "limites": { "0.90": ["64.115", "186.004"], "0.95": ["60.121", "263.855"] }, "sinLimites": ["0.99"] }
+        },
+        "advertencias": ["HETEROGENEIDAD_APLICADA", "AJUSTE_DEFICIENTE", "LIMITES_NO_CONFIABLES"]
+      }
+    }
+  ]
+}

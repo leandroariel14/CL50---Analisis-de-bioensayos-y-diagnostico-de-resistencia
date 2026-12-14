@@ -1,0 +1,25 @@
+{
+  "nombre": "Fipronil LIT 015, corrida sin la última dosis",
+  "fuente": "Captura del software de referencia 09/12/2026 10.33.19. El software de referencia no leyó la última línea (3,0 200 194), por eso aquí se omite",
+  "especificacion": "§12.7",
+  "opciones": {
+    "modelo": "PROBIT", "log10": true, "respuestaNatural": "ESTIMAR",
+    "heterogeneidad": "SI_H_MAYOR_QUE_1", "replicas": "SEPARADAS",
+    "niveles": ["50", "90"]
+  },
+  "poblaciones": [
+    {
+      "nombre": "LIT 015",
+      "grupos": [[0, 100, 4], [0.1, 120, 60], [0.3, 130, 65], [0.6, 214, 192], [1, 205, 184], [1.5, 209, 200],
+                 [2, 204, 187], [2.5, 239, 224]],
+      "esperado": {
+        "a": "1.158", "b": "1.340",
+        "chi2": "41.787", "gl": 5, "H": "8.3573",
+        "dosis": {
+          "50": { "valor": "0.137", "limites": { "0.90": ["0.031", "0.264"], "0.95": ["0.012", "0.301"] }, "sinLimites": ["0.99"] },
+          "90": { "valor": "1.236", "limites": { "0.90": ["0.759", "2.703"], "0.95": ["0.664", "4.075"] }, "sinLimites": ["0.99"] }
+        }
+      }
+    }
+  ]
+}

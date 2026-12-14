@@ -1,0 +1,134 @@
+/* Estilos de CL50. Colores sobrios, letra legible, errores bien visibles. */
+
+.root {
+    -fx-font-size: 13px;
+    -fx-base: #f4f6f8;
+    -fx-accent: #1f5fa8;
+    -fx-focus-color: #1f5fa8;
+}
+
+.titulo-seccion {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f3b5a;
+    -fx-padding: 6 0 2 0;
+}
+
+.subtitulo {
+    -fx-font-weight: bold;
+    -fx-padding: 4 0 0 0;
+}
+
+.etiqueta-campo {
+    -fx-text-fill: #333333;
+}
+
+.nota {
+    -fx-text-fill: #666666;
+    -fx-font-size: 12px;
+}
+
+.texto {
+    -fx-text-fill: #222222;
+}
+
+/* Resumen en lenguaje claro: lo primero que se lee. */
+.resumen {
+    -fx-font-size: 14px;
+    -fx-background-color: #eef4fb;
+    -fx-border-color: #c8d9ee;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-padding: 8 10 8 10;
+}
+
+/* Advertencias por gravedad (§8.2). */
+.advertencia-grave, .advertencia, .advertencia-info, .aviso-carga {
+    -fx-padding: 6 10 6 10;
+    -fx-background-radius: 4;
+    -fx-border-radius: 4;
+}
+.advertencia-grave {
+    -fx-background-color: #fde8e8;
+    -fx-border-color: #e3a0a0;
+    -fx-text-fill: #8a1c1c;
+    -fx-font-weight: bold;
+}
+.advertencia {
+    -fx-background-color: #fff4e0;
+    -fx-border-color: #e9c78a;
+    -fx-text-fill: #6b4400;
+}
+.advertencia-info {
+    -fx-background-color: #f1f3f5;
+    -fx-border-color: #d5d9de;
+    -fx-text-fill: #444444;
+}
+.aviso-carga {
+    -fx-background-color: #fde8e8;
+    -fx-border-color: #e3a0a0;
+    -fx-text-fill: #8a1c1c;
+}
+
+/* Tabla de datos (§4.3) */
+.tabla-datos .table-row-cell.fila-control {
+    -fx-background-color: #e7f0e7;
+}
+.tabla-datos .table-row-cell.fila-control:selected {
+    -fx-background-color: -fx-selection-bar;
+}
+.tabla-datos .table-cell {
+    -fx-alignment: center-right;
+}
+.celda-error {
+    -fx-border-color: #d32f2f;
+    -fx-border-width: 2;
+    -fx-background-color: #fdecea;
+    -fx-text-fill: #8a1c1c;
+}
+.celda-calculada {
+    -fx-text-fill: #666666;
+}
+
+/* Tablas de resultados */
+.tabla-resultados {
+    -fx-border-color: #d5d9de;
+}
+.tabla-resultados .celda-encabezado {
+    -fx-background-color: #e8eef4;
+    -fx-font-weight: bold;
+    -fx-padding: 4 6 4 6;
+}
+.tabla-resultados .celda, .tabla-resultados .celda-alterna {
+    -fx-padding: 3 6 3 6;
+}
+.tabla-resultados .celda-alterna {
+    -fx-background-color: #f7f9fb;
+}
+
+.panel-resultados {
+    -fx-background-color: white;
+}
+
+.boton-chico {
+    -fx-padding: 2 6 2 6;
+}
+
+/* Barra de botones bajo el menú: lo más usado, a la vista. */
+.barra-botones {
+    -fx-padding: 6 10 6 10;
+    -fx-background-color: #f4f6f8;
+    -fx-border-color: transparent transparent #d0d5da transparent;
+}
+.barra-botones .button {
+    -fx-font-size: 1.05em;
+    -fx-padding: 5 14 5 14;
+}
+.barra-botones .button.boton-principal {
+    -fx-background-color: #1f6fb2;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+.barra-botones .button.boton-principal:hover {
+    -fx-background-color: #185a91;
+}

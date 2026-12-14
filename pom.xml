@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  CL50 — Análisis de bioensayos y diagnóstico de resistencia.
+
+  Archivo de construcción de Maven. Para compilar y correr las pruebas no hace falta instalar
+  Maven: usar el "wrapper" incluido en esta carpeta.
+    Windows:      mvnw.cmd verify
+    macOS/Linux:  ./mvnw verify
+  Ver README.md y docs/ARQUITECTURA.md.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>ar.gob.inta</groupId>
+  <artifactId>cl50</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <name>CL50</name>
+  <description>Análisis de bioensayos y diagnóstico de resistencia</description>
+
+  <properties>
+    <!-- Java 25 LTS (ver ESPECIFICACION §11.1). Se compila con release 25 aunque el JDK
+         instalado sea más nuevo, para garantizar compatibilidad. -->
+    <maven.compiler.release>25</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+
+    <version.commons-statistics>1.2</version.commons-statistics>
+    <version.jackson>2.20.0</version.jackson>
+    <version.junit>5.13.4</version.junit>
+    <version.javafx>25.0.1</version.javafx>
+    <version.pdfbox>3.0.5</version.pdfbox>
+    <version.fastexcel>0.19.0</version.fastexcel>
+  </properties>
+
+  <dependencies>
+    <!-- Distribuciones de probabilidad (normal, t, chi-cuadrado y sus inversas).
+         Usada solo por el paquete motor.distribuciones. -->
+    <dependency>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-statistics-distribution</artifactId>
+      <version>${version.commons-statistics}</version>
+    </dependency>
+
+    <!-- Lectura/escritura del archivo .cl50 (JSON). Usada solo por el paquete persistencia. -->
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <version>${version.jackson}</version>
+    </dependency>
+    <!-- Fechas (LocalDate) en el archivo .cl50. -->
+    <dependency>
+      <groupId>com.fasterxml.jackson.datatype</groupId>
+      <artifactId>jackson-datatype-jsr310</artifactId>
+      <version>${version.jackson}</version>
+    </dependency>
+
+    <!-- Interfaz gráfica (paquete ui). Maven elige solo la versión para el sistema operativo
+         donde se compila (Windows, macOS o Linux). -->
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-controls</artifactId>
+      <version>${version.javafx}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-swing</artifactId>
+      <version>${version.javafx}</version>
+    </dependency>
+
+    <!-- Informe PDF (paquete informe). Licencia Apache 2.0. -->
+    <dependency>
+      <groupId>org.apache.pdfbox</groupId>
+      <artifactId>pdfbox</artifactId>
+      <version>${version.pdfbox}</version>
+    </dependency>
+
+    <!-- Exportación a Excel .xlsx (paquete informe). Liviana: solo escribe. -->
+    <dependency>
+      <groupId>org.dhatim</groupId>
+      <artifactId>fastexcel</artifactId>
+      <version>${version.fastexcel}</version>
+    </dependency>
+
+    <!-- Pruebas -->
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${version.junit}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.14.1</version>
+        <configuration>
+          <compilerArgs>
+            <arg>-Xlint:all</arg>
+          </compilerArgs>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.4</version>
+        <configuration>
+          <!-- Mensajes de las pruebas en UTF-8 (tienen acentos, χ², ±). -->
+          <argLine>-Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8</argLine>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <version>3.4.2</version>
+        <configuration>
+          <archive>
+            <manifest>
+              <!-- Punto de entrada: sin argumentos abre la ventana; con argumentos, línea de comandos.
+                   Las bibliotecas se copian a target/lib (ver maven-dependency-plugin). -->
+              <mainClass>ar.gob.inta.cl50.ui.Lanzador</mainClass>
+              <addClasspath>true</addClasspath>
+              <classpathPrefix>lib/</classpathPrefix>
+            </manifest>
+          </archive>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <version>3.8.1</version>
+        <executions>
+          <execution>
+            <id>copiar-bibliotecas</id>
+            <phase>package</phase>
+            <goals>
+              <goal>copy-dependencies</goal>
+            </goals>
+            <configuration>
+              <includeScope>runtime</includeScope>
+              <outputDirectory>${project.build.directory}/lib</outputDirectory>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-wrapper-plugin</artifactId>
+        <version>3.3.4</version>
+      </plugin>
+    </plugins>
+  </build>
+</project>

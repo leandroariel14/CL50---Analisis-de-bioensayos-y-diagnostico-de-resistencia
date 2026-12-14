@@ -1,0 +1,29 @@
+{
+  "nombre": "Fipronil LIT 075, respuesta natural fija en el control",
+  "fuente": "Informe .TXT del software de referencia ('LIT Fipro prueba info'). Control 37/2 INFERIDO (C = 2/37 reproduce todo, no confirmado)",
+  "especificacion": "§12.3",
+  "opciones": {
+    "modelo": "PROBIT", "log10": true, "respuestaNatural": "FIJA_CONTROL",
+    "heterogeneidad": "SI_H_MAYOR_QUE_1", "replicas": "SEPARADAS",
+    "niveles": ["50", "90", "99", "P9"]
+  },
+  "poblaciones": [
+    {
+      "nombre": "LIT 075",
+      "grupos": [[0, 37, 2], [0.1, 116, 8], [0.3, 51, 6], [0.6, 111, 29], [1, 130, 42], [1.5, 114, 52],
+                 [2, 172, 91], [2.5, 195, 93], [3, 157, 77]],
+      "esperado": {
+        "tratamientoC": "FIJA_CONTROL",
+        "a": "-0.551", "b": "1.254",
+        "chi2": "8.3672", "gl": 6, "H": "1.3945",
+        "dosis": {
+          "50": { "valor": "2.748", "limites": { "0.95": ["2.121", "4.127"] } },
+          "90": { "valor": "28.918" },
+          "99": { "valor": "196.99" },
+          "P9": { "valor": "4259.6" }
+        },
+        "advertencias": ["HETEROGENEIDAD_APLICADA"]
+      }
+    }
+  ]
+}

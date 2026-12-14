@@ -1,0 +1,35 @@
+{
+  "nombre": "Ivermectina, ejemplo del laboratorio",
+  "fuente": "Informe del software de referencia, 28/11/2023 (archivo de datos de prueba del laboratorio)",
+  "especificacion": "§12.1",
+  "opciones": {
+    "modelo": "PROBIT", "log10": true, "respuestaNatural": "ESTIMAR",
+    "heterogeneidad": "SI_H_MAYOR_QUE_1", "replicas": "SEPARADAS",
+    "niveles": ["50", "P9"]
+  },
+  "poblaciones": [
+    {
+      "nombre": "IVERMECT",
+      "grupos": [[0, 63, 4], [4, 142, 22], [5.8, 85, 28], [11, 90, 39], [16.8, 111, 59],
+                 [34.3, 129, 114], [43.9, 134, 114]],
+      "esperado": {
+        "tratamientoC": "ESTIMADA",
+        "a": "-2.537", "eeA": "0.279",
+        "C": "0.065", "eeC": "0.031",
+        "b": "2.221", "eeB": "0.200",
+        "V": { "aa": "0.778882E-01", "aC": "-0.554062E-02", "ab": "-0.537248E-01",
+               "CC": "0.932305E-03", "bC": "0.326173E-02", "bb": "0.398994E-01" },
+        "chi2": "9.5231", "gl": 4, "H": "2.3808",
+        "dosis": {
+          "50": { "valor": "13.881",
+                  "limites": { "0.90": ["9.766", "18.029"], "0.95": ["8.429", "19.404"],
+                               "0.99": ["4.182", "24.086"] } },
+          "P9": { "valor": "878.64",
+                  "limites": { "0.90": ["368.45", "4243.9"], "0.95": ["304.03", "9158.7"],
+                               "0.99": ["196.54", "0.62958E+06"] } }
+        },
+        "advertencias": ["HETEROGENEIDAD_APLICADA"]
+      }
+    }
+  ]
+}

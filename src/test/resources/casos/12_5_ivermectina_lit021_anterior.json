@@ -1,0 +1,26 @@
+{
+  "nombre": "Ivermectina LIT 021, corrida anterior (el software de referencia perdió la dosis 51,4)",
+  "fuente": "Captura del software de referencia 09/12/2026 11.01.24. Archivo sin salto de línea final: El software de referencia no leyó la última línea (51,4 153 153). Además la 4.a dosis figuraba como 11,8 (error de tipeo; la real es 11)",
+  "especificacion": "§12.5",
+  "opciones": {
+    "modelo": "PROBIT", "log10": true, "respuestaNatural": "ESTIMAR",
+    "heterogeneidad": "SI_H_MAYOR_QUE_1", "replicas": "SEPARADAS",
+    "niveles": ["50", "90", "99", "P9"]
+  },
+  "poblaciones": [
+    {
+      "nombre": "LIT 021",
+      "grupos": [[0, 63, 4], [4.0, 305, 14], [5.8, 223, 20], [8.2, 233, 13], [11.8, 247, 17], [16.8, 206, 66],
+                 [34.3, 141, 74], [43.96, 128, 102]],
+      "esperado": {
+        "chi2": "28.586", "gl": 5, "H": "5.7171",
+        "dosis": {
+          "50": { "valor": "29.483", "limites": { "0.90": ["24.140", "37.406"], "0.95": ["22.688", "41.071"] } },
+          "90": { "valor": "65.407" },
+          "99": { "valor": "125.242" },
+          "P9": { "valor": "354.585", "limites": { "0.90": ["169.229", "1822.816"] } }
+        }
+      }
+    }
+  ]
+}

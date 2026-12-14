@@ -1,0 +1,21 @@
+CL50 - Análisis de bioensayos y diagnóstico de resistencia
+INTA - Laboratorio de Bioensayos y Garrapatas
+
+CÓMO ABRIRLO
+1. Copie esta carpeta "CL50" completa a su computadora (por ejemplo, al Escritorio
+   o a Documentos). No lo abra directamente desde OneDrive en la nube.
+2. Entre a la carpeta y haga doble clic en CL50.exe.
+3. La primera vez, Windows puede mostrar "Windows protegió su PC". Toque
+   "Más información" y después "Ejecutar de todas formas". Pasa porque el programa
+   todavía no tiene firma digital; no hace falta instalar nada más.
+
+Consejo: clic derecho sobre CL50.exe > "Enviar a" > "Escritorio (crear acceso directo)".
+
+CÓMO USARLO
+Lea "Manual de uso.pdf" (en esta misma carpeta). La primera página resume lo
+esencial.
+
+ES UNA VERSIÓN DE PRUEBA
+Anote todo lo que le resulte confuso, lo que no funcione o lo que le falte, y
+páseselo a quien le envió el programa. Si algo falla, una captura de pantalla
+ayuda mucho.

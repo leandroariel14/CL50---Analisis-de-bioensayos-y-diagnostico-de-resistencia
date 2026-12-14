@@ -1,0 +1,29 @@
+{
+  "nombre": "Fipronil LIT 018: sin relación dosis-respuesta",
+  "fuente": "Captura del software de referencia 09/12/2026 10.55.28 (sin la última dosis 2,5 112 8, que el software de referencia no leyó). Las CL quedaron fuera de la captura",
+  "especificacion": "§12.8",
+  "opciones": {
+    "modelo": "PROBIT", "log10": true, "respuestaNatural": "ESTIMAR",
+    "heterogeneidad": "SI_H_MAYOR_QUE_1", "replicas": "SEPARADAS",
+    "niveles": ["50"]
+  },
+  "poblaciones": [
+    {
+      "nombre": "LIT 018 sin 2,5",
+      "grupos": [[0, 100, 4], [0.6, 119, 7], [1, 95, 5], [1.5, 129, 26], [2, 147, 8]],
+      "esperado": {
+        "tratamientoC": "ESTIMADA",
+        "a": "-1.644", "C": "0.038", "b": "0.705", "eeB": "0.623",
+        "chi2": "21.302", "gl": 2, "H": "10.6509",
+        "advertencias": ["PENDIENTE_NO_SIGNIFICATIVA", "LIMITES_NO_CALCULABLES"]
+      }
+    },
+    {
+      "nombre": "LIT 018 completo",
+      "grupos": [[0, 100, 4], [0.6, 119, 7], [1, 95, 5], [1.5, 129, 26], [2, 147, 8], [2.5, 112, 8]],
+      "esperado": {
+        "advertencias": ["PENDIENTE_NO_SIGNIFICATIVA"]
+      }
+    }
+  ]
+}
