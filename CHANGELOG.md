@@ -6,6 +6,9 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versiones:
 ## [Sin publicar]
 
 ### Agregado (pedidos del usuario, fase 3)
+- La ventana se adapta a la pantalla: en una notebook se abre maximizada (antes quedaba más
+  grande que la pantalla, con la barra de título fuera de la vista y sin poder arrastrarla), y
+  ningún diálogo se abre fuera de la pantalla.
 - Versión portátil para Windows (ZIP con CL50.exe y Java incluido; `empaquetado/armar-portable.ps1`)
   e ícono propio del programa.
 - Manual de uso (`docs/MANUAL_USUARIO.md` y PDF) con capturas.

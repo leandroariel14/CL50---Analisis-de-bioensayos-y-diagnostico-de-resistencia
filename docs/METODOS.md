@@ -1,10 +1,58 @@
 # Métodos de cálculo de CL50
 
 Este documento describe **todas las cuentas** que hace CL50, con sus referencias y, para cada
-una, **la clase y el método que la calculan**. Está pensado para investigadores que quieran
-verificar los resultados y para quien mantenga el código.
+una, **la parte del programa que la calcula**. El objetivo es que el programa **no sea una caja
+cerrada**: cualquier persona puede seguir las cuentas, repetirlas con una calculadora o una
+planilla, y revisar el código, que es abierto.
 
-Las particularidades que reproducen al software de referencia se justifican en [DECISIONES.md](DECISIONES.md).
+## En palabras simples
+
+1. **Los datos.** Por cada concentración se cargan los individuos expuestos y los muertos. El
+   control (concentración 0) dice cuánta mortalidad hay sin producto.
+2. **La curva.** El programa busca la curva concentración–mortalidad que mejor explica los datos.
+   Es el **análisis probit** clásico (Finney 1971): la mortalidad sigue una curva en forma de S
+   cuando la concentración se mira en escala logarítmica. "Mejor" quiere decir la curva con la
+   que los datos observados son más probables (**máxima verosimilitud**). La curva queda definida
+   por dos números: el **intercepto** (a) y la **pendiente** (b). Si el control tiene muertos, se
+   estima además la **mortalidad natural** (C).
+3. **La CL50.** Es la concentración donde la curva cruza el 50 % de mortalidad. Con probit, eso
+   es simplemente **CL50 = 10^(−a / b)**.
+4. **El intervalo de confianza.** Dice entre qué valores está la CL50 con un 95 % de
+   confianza. Se calcula con el método de **Fieller**, el estándar para este tipo de ensayo.
+5. **¿Los datos se ajustan bien a la curva?** Se compara lo observado con lo que predice la
+   curva (prueba **χ²**). Si los datos están más dispersos de lo esperable (heterogeneidad,
+   H > 1), los intervalos se agrandan en proporción, para no dar una precisión falsa.
+6. **La resistencia.** **RR50 = CL50 de la población / CL50 de la referencia susceptible**,
+   siempre con las CL50 estimadas, nunca con los límites del intervalo. Por ejemplo,
+   15,018 / 6,700 = 2,24. La clasificación sigue a Castro-Janer et al. (2011) y Sarli et al. (2021):
+   resistente si la RR50 es 2 o más (detalle en la sección 8).
+
+### Cómo comprobarlo uno mismo
+
+El informe PDF trae, en "Parámetros y bondad de ajuste", el intercepto, la pendiente, sus
+errores y la tabla de residuos. Con esos números se puede rehacer la cuenta principal. Ejemplo
+con un ensayo real de ivermectina:
+
+| Dato del informe | Valor |
+|---|---|
+| Intercepto (a) | −6,3090 |
+| Pendiente (b) | 4,4126 |
+| Cuenta | −a / b = 6,3090 / 4,4126 = 1,42977 |
+| CL50 | 10^1,42977 = **26,90 ppm** (el informe dice 26,902) |
+
+En Excel: `=10^(6,309/4,4126)`. La tabla de residuos permite también comprobar el χ²: es la suma
+de los residuos estandarizados al cuadrado.
+
+### Por qué confiar en los números
+
+Los resultados se compararon con **ocho informes reales** del software que el laboratorio usaba
+hasta ahora (sección 9): coinciden en todas las cifras impresas, con una diferencia máxima de
+±1 en el último decimal. Esa comparación se repite automáticamente cada vez que se modifica el
+programa; si un número cambiara, el programa no se arma.
+
+El resto del documento es el detalle técnico: fórmulas exactas, decisiones y referencias.
+
+Las particularidades que reproducen al software de referencia se justifican en el documento de decisiones del proyecto (`docs/DECISIONES.md`).
 La validación contra informes reales del software de referencia está en
 `src/test/resources/casos/` (ver [§9](#9-validación)).
 
@@ -125,7 +173,7 @@ límites = (centro ± radio) / (1 − g)       → 10^límite (con log10)
 
 (v_aa, v_ab, v_bb = elementos de V, multiplicados por H si se corrige.)
 
-Si 0,5 ≤ g < 1 los límites se calculan pero se marcan **no confiables**: El software de referencia no los imprime
+Si 0,5 ≤ g < 1 los límites se calculan pero se marcan **no confiables**; el software de referencia no los imprime
 (D-005).
 
 **Código:** `motor.dosisletal.CalculadorDosisLetal.calcular`.
@@ -169,10 +217,14 @@ log10 RR = m_pob − m_ref
 IC 95 % = 10^( log10 RR ± 2,0 · √(Var(m_pob) + Var(m_ref)) )
 ```
 
-- **Estilo el software de referencia:** Var sin H (es la inversa exacta de la razón de §7.2).
+- **Como el software de referencia:** Var sin H (es la inversa exacta de la razón de §7.2).
 - **Corregido:** cada Var multiplicada por su H si H > 1.
 - **Referencia con valores publicados:** Var(m_ref) = (semiancho mayor del IC 95 % en log10 / 1,96)².
   La RR es aproximada (D-009).
+- **Referencia con solo la CL50** (sin intervalo, como suele publicarse): la RR50 se calcula
+  igual, pero no tiene intervalo de confianza ni se puede saber si la CL50 es estadísticamente
+  distinta. Se clasifica solo por la RR50, como hace el laboratorio: **RR50 ≥ 2 → resistente**;
+  RR50 < 2 → "susceptible o resistencia incipiente", sin elegir entre las dos (D-027).
 
 **¿La CL50 es distinta de la referencia?** Tres criterios, el principal elegible (por defecto el
 primero, D-012):

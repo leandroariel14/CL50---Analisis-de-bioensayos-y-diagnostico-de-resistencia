@@ -27,8 +27,9 @@ public final class AplicacionCL50 extends Application {
         Locale.setDefault(Locale.forLanguageTag("es-AR"));
         ventana.getIcons().add(new javafx.scene.image.Image(
                 Objects.requireNonNull(AplicacionCL50.class.getResource("icono.png")).toExternalForm()));
-        ventana.setMinWidth(900);
-        ventana.setMinHeight(600);
+        // Tamaño según la pantalla (en una notebook la ventana fija no entraba) y diálogos
+        // siempre dentro de la pantalla.
+        AjustePantalla.encajarDialogos();
         // Cualquier error inesperado se muestra: nunca fallar en silencio con resultados viejos.
         // Diferido y de a uno: un error que se repite en cada redibujado no debe abrir diálogos
         // en cadena.
@@ -48,6 +49,7 @@ public final class AplicacionCL50 extends Application {
             });
         });
         VentanaPrincipal v = new VentanaPrincipal(ventana, getHostServices());
+        AjustePantalla.ventanaPrincipal(ventana);
         boolean recuperado = v.mostrar();
         List<String> args = getParameters().getRaw();
         // Si se recuperó un respaldo, no abrir encima el archivo del doble clic (se perdería lo

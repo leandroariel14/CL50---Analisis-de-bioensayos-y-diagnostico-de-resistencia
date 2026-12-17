@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Métodos de cálculo de CL50</title>
+  <style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">body { font-family: "Segoe UI", Arial, sans-serif; font-size: 11pt; line-height: 1.45; color: #1d2733; max-width: 820px; margin: 0 auto; }
+header h1.title { color: #1f6fb2; font-size: 26pt; margin-bottom: 0; }
+header .subtitle { color: #555; font-size: 12pt; margin-top: 4px; }
+h1 { color: #1f6fb2; border-bottom: 2px solid #1f6fb2; padding-bottom: 3px; margin-top: 28px; font-size: 17pt; page-break-after: avoid; }
+h2 { color: #24486b; font-size: 13pt; margin-top: 18px; page-break-after: avoid; }
+img { max-width: 100%; border: 1px solid #c9d1d9; display: block; margin: 8px auto 2px; }
+figure { margin: 10px 0 14px; page-break-inside: avoid; }
+figcaption { text-align: center; color: #666; font-size: 9.5pt; font-style: italic; }
+blockquote { background: #fff6dd; border-left: 4px solid #e0a800; margin: 12px 0; padding: 6px 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 9.5pt; margin: 8px 0; }
+th, td { border: 1px solid #d0d7de; padding: 4px 6px; vertical-align: top; text-align: left; }
+th { background: #eef3f8; }
+tr { page-break-inside: avoid; }
+code, pre { font-family: Consolas, monospace; background: #f4f6f8; }
+pre { padding: 6px 10px; }
+nav#TOC { background: #f4f6f8; padding: 6px 16px; font-size: 10pt; }
+@page { size: A4; margin: 16mm 14mm; }
+</style>
+</head>
+<body>
+<h1 id="métodos-de-cálculo-de-cl50">Métodos de cálculo de CL50</h1>
+<p>Este documento describe <strong>todas las cuentas</strong> que hace
+CL50, con sus referencias y, para cada una, <strong>la parte del
+programa que la calcula</strong>. El objetivo es que el programa
+<strong>no sea una caja cerrada</strong>: cualquier persona puede seguir
+las cuentas, repetirlas con una calculadora o una planilla, y revisar el
+código, que es abierto.</p>
+<h2 id="en-palabras-simples">En palabras simples</h2>
+<ol type="1">
+<li><strong>Los datos.</strong> Por cada concentración se cargan los
+individuos expuestos y los muertos. El control (concentración 0) dice
+cuánta mortalidad hay sin producto.</li>
+<li><strong>La curva.</strong> El programa busca la curva
+concentración–mortalidad que mejor explica los datos. Es el
+<strong>análisis probit</strong> clásico (Finney 1971): la mortalidad
+sigue una curva en forma de S cuando la concentración se mira en escala
+logarítmica. “Mejor” quiere decir la curva con la que los datos
+observados son más probables (<strong>máxima verosimilitud</strong>). La
+curva queda definida por dos números: el <strong>intercepto</strong> (a)
+y la <strong>pendiente</strong> (b). Si el control tiene muertos, se
+estima además la <strong>mortalidad natural</strong> (C).</li>
+<li><strong>La CL50.</strong> Es la concentración donde la curva cruza
+el 50 % de mortalidad. Con probit, eso es simplemente <strong>CL50 =
+10^(−a / b)</strong>.</li>
+<li><strong>El intervalo de confianza.</strong> Dice entre qué valores
+está la CL50 con un 95 % de confianza. Se calcula con el método de
+<strong>Fieller</strong>, el estándar para este tipo de ensayo.</li>
+<li><strong>¿Los datos se ajustan bien a la curva?</strong> Se compara
+lo observado con lo que predice la curva (prueba <strong>χ²</strong>).
+Si los datos están más dispersos de lo esperable (heterogeneidad, H &gt;
+1), los intervalos se agrandan en proporción, para no dar una precisión
+falsa.</li>
+<li><strong>La resistencia.</strong> <strong>RR50 = CL50 de la población
+/ CL50 de la referencia susceptible</strong>, siempre con las CL50
+estimadas, nunca con los límites del intervalo. Por ejemplo, 15,018 /
+6,700 = 2,24. La clasificación sigue a Castro-Janer et al. (2011) y
+Sarli et al. (2021): resistente si la RR50 es 2 o más (detalle en la
+sección 8).</li>
+</ol>
+<h3 id="cómo-comprobarlo-uno-mismo">Cómo comprobarlo uno mismo</h3>
+<p>El informe PDF trae, en “Parámetros y bondad de ajuste”, el
+intercepto, la pendiente, sus errores y la tabla de residuos. Con esos
+números se puede rehacer la cuenta principal. Ejemplo con un ensayo real
+de ivermectina:</p>
+<table>
+<thead>
+<tr>
+<th>Dato del informe</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Intercepto (a)</td>
+<td>−6,3090</td>
+</tr>
+<tr>
+<td>Pendiente (b)</td>
+<td>4,4126</td>
+</tr>
+<tr>
+<td>Cuenta</td>
+<td>−a / b = 6,3090 / 4,4126 = 1,42977</td>
+</tr>
+<tr>
+<td>CL50</td>
+<td>10^1,42977 = <strong>26,90 ppm</strong> (el informe dice
+26,902)</td>
+</tr>
+</tbody>
+</table>
+<p>En Excel: <code>=10^(6,309/4,4126)</code>. La tabla de residuos
+permite también comprobar el χ²: es la suma de los residuos
+estandarizados al cuadrado.</p>
+<h3 id="por-qué-confiar-en-los-números">Por qué confiar en los
+números</h3>
+<p>Los resultados se compararon con <strong>ocho informes
+reales</strong> del software que el laboratorio usaba hasta ahora
+(sección 9): coinciden en todas las cifras impresas, con una diferencia
+máxima de ±1 en el último decimal. Esa comparación se repite
+automáticamente cada vez que se modifica el programa; si un número
+cambiara, el programa no se arma.</p>
+<p>El resto del documento es el detalle técnico: fórmulas exactas,
+decisiones y referencias.</p>
+<p>Las particularidades que reproducen al software de referencia se
+justifican en el documento de decisiones del proyecto
+(<code>docs/DECISIONES.md</code>). La validación contra informes reales
+del software de referencia está en
+<code>src/test/resources/casos/</code> (ver <a href="#9-validación">§9</a>).</p>
+<p>Notación: d = concentración o dosis; x = log10(d) (o x = d sin
+logaritmo); n = individuos expuestos; r = muertos; F = función de
+distribución del modelo; f = F′.</p>
+<hr />
+<h2 id="preparación-de-los-datos">1. Preparación de los datos</h2>
+<ol type="1">
+<li>Se valida cada fila: números finitos, d ≥ 0, n &gt; 0, 0 ≤ r ≤
+n.</li>
+<li>Las filas con d = 0 son el <strong>control</strong>; se suman todas
+(n y r).</li>
+<li>Si se eligió “réplicas sumadas”, se suman n y r de las filas con
+igual concentración. Por defecto se analizan por separado, como el
+software de referencia.</li>
+<li>x = log10(d) y las filas se ordenan por d.</li>
+<li>Hacen falta al menos 2 concentraciones distintas; el control no
+puede tener 100 % de mortalidad.</li>
+</ol>
+<p><strong>Código:</strong>
+<code>motor.ajuste.PreparadorDatos.preparar</code>.</p>
+<h2 id="modelo">2. Modelo</h2>
+<pre><code>P(x) = C + (1 − C) · F(a + b·x)</code></pre>
+<ul>
+<li><strong>Probit:</strong> F = Φ, la normal estándar. Los probits
+<strong>no</strong> llevan el +5 clásico (como el software de
+referencia).</li>
+<li><strong>Logit:</strong> F(u) = 1 / (1 + e^(−u)).</li>
+<li>a = intercepto, b = pendiente, C = respuesta natural (mortalidad del
+control).</li>
+</ul>
+<p><strong>Código:</strong> <code>motor.modelo.Enlace</code>
+(<code>Probit</code>, <code>Logit</code>). <strong>Referencias:</strong>
+Finney (1971); Robertson y Preisler (1992).</p>
+<h2 id="respuesta-natural">3. Respuesta natural</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Tratamiento</th>
+<th>Parámetros</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Estimar, control con muertos</td>
+<td>C se estima; la fila de control entra en la verosimilitud y en el
+χ²</td>
+<td>a, b, C</td>
+</tr>
+<tr>
+<td>Estimar, control sin muertos</td>
+<td>C = 0 (como el software de referencia, D-006)</td>
+<td>a, b</td>
+</tr>
+<tr>
+<td>Estimar, sin control, ≥ 4 dosis</td>
+<td>C se estima con las dosis</td>
+<td>a, b, C</td>
+</tr>
+<tr>
+<td>Estimar, sin control, &lt; 4 dosis</td>
+<td>C = 0</td>
+<td>a, b</td>
+</tr>
+<tr>
+<td>Fija en el control</td>
+<td>C = r/n del control (Abbott 1925); el control no entra en el χ²</td>
+<td>a, b</td>
+</tr>
+<tr>
+<td>Ninguna</td>
+<td>C = 0; el control se ignora</td>
+<td>a, b</td>
+</tr>
+</tbody>
+</table>
+<p>Si la C estimada resulta menor que 10⁻⁶, se reajusta con C = 0.</p>
+<p><strong>Código:</strong>
+<code>motor.ajuste.AjustadorIndividual.ajustar</code>.</p>
+<h2 id="estimación-por-máxima-verosimilitud">4. Estimación por máxima
+verosimilitud</h2>
+<p>Log-verosimilitud binomial (sin la constante combinatoria):</p>
+<pre><code>ℓ(θ) = Σ [ r·ln P + (n − r)·ln(1 − P) ]</code></pre>
+<p>donde 1 − P se calcula como (1 − C)·(1 − F(u)), sin restar, para no
+perder precisión en filas con 100 % de mortalidad.</p>
+<ul>
+<li><strong>Algoritmo:</strong> Newton-Raphson con la información
+observada; si no es definida positiva, Fisher scoring con la esperada.
+El paso se reduce a la mitad hasta que ℓ no empeore. C se mantiene en
+[0, 1).</li>
+<li><strong>Valores iniciales:</strong> regresión lineal ponderada
+(pesos n) de F⁻¹ de la mortalidad corregida por C contra x (0 % y 100 %
+se reemplazan por 0,25/n y 1 − 0,25/n).</li>
+<li><strong>Convergencia:</strong> cambio relativo de los parámetros
+&lt; 10⁻¹⁰ y |gradiente| &lt; 10⁻⁸; máximo 200 iteraciones.</li>
+<li><strong>Matriz de varianzas-covarianzas:</strong> V = inversa de la
+<strong>información observada</strong> (−∂²ℓ/∂θ∂θᵀ), no de la esperada
+(D-001).</li>
+<li><strong>Errores estándar y t:</strong> EE = √diag(V); t = parámetro
+/ EE. <strong>Sin</strong> multiplicar por H (D-003).</li>
+</ul>
+<p>Derivadas usadas (u = a + b·x):</p>
+<pre><code>∂P/∂a = (1−C)·f(u)        ∂P/∂b = (1−C)·f(u)·x        ∂P/∂C = 1 − F(u)
+∂²P/∂a² = (1−C)·f′(u)     ∂²P/∂a∂b = (1−C)·f′(u)·x    ∂²P/∂b² = (1−C)·f′(u)·x²
+∂²P/∂a∂C = −f(u)          ∂²P/∂b∂C = −f(u)·x          ∂²P/∂C² = 0
+Control: P = C, ∂P/∂C = 1</code></pre>
+<p><strong>Errores</strong> (no se calcula): ninguna mortalidad; todo
+100 %; separación completa o cuasi completa (todas las concentraciones
+menores con 0 % y todas las mayores con 100 %); pendiente ≤ 0; no
+converge; matriz no definida positiva.</p>
+<p><strong>Código:</strong>
+<code>motor.ajuste.ModeloVerosimilitud</code> (ℓ y derivadas),
+<code>motor.ajuste.Maximizador</code> (algoritmo),
+<code>motor.ajuste.AjustadorIndividual</code> (valores iniciales, V,
+errores).</p>
+<h2 id="bondad-de-ajuste-y-heterogeneidad">5. Bondad de ajuste y
+heterogeneidad</h2>
+<p>Para cada fila incluida en el ajuste (las dosis y, solo si C se
+estimó, el control):</p>
+<pre><code>esperado = n·P      residuo = r − n·P      residuo estandarizado = (r − n·P) / √(n·P·(1 − P))
+χ² = Σ residuo estandarizado²
+gl = filas incluidas − parámetros
+H  = χ² / gl
+p  = P(χ²_gl &gt; χ²)</code></pre>
+<p><strong>Corrección por heterogeneidad</strong> (por defecto, siempre
+que H &gt; 1, D-002): en los límites fiduciales, V se multiplica por H y
+se usa la t de Student con gl grados de libertad en lugar de la normal.
+Si gl ≤ 0 no se corrige.</p>
+<p><strong>Código:</strong>
+<code>motor.bondad.BondadAjuste.calcular</code>,
+<code>motor.AnalizadorPoblacion.debeCorregir</code>.</p>
+<h2 id="concentración-letal-y-límites-fiduciales-fieller">6.
+Concentración letal y límites fiduciales (Fieller)</h2>
+<p>Para un porcentaje p, z_p = F⁻¹(p). Para <strong>probit 9</strong>
+(99,9968 %) se usa z = 4,000157 (D-004).</p>
+<pre><code>m = (z_p − a) / b                         CL = 10^m (con log10)
+t = cuantil (1 + nivel)/2 de t_gl (con corrección) o de la normal (sin ella)
+g = t²·v_bb / b²
+si g ≥ 1 → no hay límites
+centro = m + g·v_ab / v_bb
+radio  = (t / |b|) · √( v_aa + 2m·v_ab + m²·v_bb − g·(v_aa − v_ab²/v_bb) )
+límites = (centro ± radio) / (1 − g)       → 10^límite (con log10)</code></pre>
+<p>(v_aa, v_ab, v_bb = elementos de V, multiplicados por H si se
+corrige.)</p>
+<p>Si 0,5 ≤ g &lt; 1 los límites se calculan pero se marcan <strong>no
+confiables</strong>; el software de referencia no los imprime
+(D-005).</p>
+<p><strong>Código:</strong>
+<code>motor.dosisletal.CalculadorDosisLetal.calcular</code>.
+<strong>Referencia:</strong> Finney (1971), cap. 4.</p>
+<h2 id="comparación-entre-poblaciones">7. Comparación entre
+poblaciones</h2>
+<h3 id="pruebas-de-cociente-de-verosimilitudes-igualdad-y-paralelismo">7.1
+Pruebas de cociente de verosimilitudes (igualdad y paralelismo)</h3>
+<ul>
+<li>ℓ_ind = suma de las ℓ (filas de dosis) de los ajustes
+individuales.</li>
+<li><strong>Paralelismo:</strong> se ajusta con una pendiente común y un
+intercepto por población. LR = 2(ℓ_ind − ℓ_paralelo), gl = k − 1.</li>
+<li><strong>Igualdad:</strong> un solo intercepto y una sola pendiente.
+LR = 2(ℓ_ind − ℓ_igual), gl = 2(k − 1).</li>
+<li>En ambos ajustes restringidos, la C de cada población queda
+<strong>fija</strong> en su valor individual (D-008). Sin H.</li>
+<li>Se rechaza si p &lt; 0,05.</li>
+</ul>
+<p><strong>Código:</strong>
+<code>motor.comparacion.ComparadorPoblaciones.comparar</code>.
+<strong>Referencia:</strong> Savin, Robertson y Russell (1977);
+Robertson y Preisler (1992).</p>
+<h3 id="razones-de-dosis-letales">7.2 Razones de dosis letales</h3>
+<p>Respecto de la primera población (base), como el software de
+referencia:</p>
+<pre><code>razón = CL_base / CL_i          log10(razón) = m_base − m_i
+Var(m_j) = (v_aa + 2·m_j·v_ab + m_j²·v_bb) / b_j²       (método delta, V sin H)
+IC 95 % = 10^( log10(razón) ± 2,0 · √(Var(m_base) + Var(m_i)) )</code></pre>
+<p>El valor crítico es 2,0 (D-007). Solo con log10.</p>
+<p><strong>Código:</strong> <code>ComparadorPoblaciones.razon</code>,
+<code>CalculadorDosisLetal.varianzaDelta</code>.</p>
+<h2 id="diagnóstico-de-resistencia">8. Diagnóstico de resistencia</h2>
+<p><strong>RR = CL población / CL referencia</strong>, siempre con las
+CL estimadas, <strong>nunca con los límites</strong>.</p>
+<pre><code>log10 RR = m_pob − m_ref
+IC 95 % = 10^( log10 RR ± 2,0 · √(Var(m_pob) + Var(m_ref)) )</code></pre>
+<ul>
+<li><strong>Como el software de referencia:</strong> Var sin H (es la
+inversa exacta de la razón de §7.2).</li>
+<li><strong>Corregido:</strong> cada Var multiplicada por su H si H &gt;
+1.</li>
+<li><strong>Referencia con valores publicados:</strong> Var(m_ref) =
+(semiancho mayor del IC 95 % en log10 / 1,96)². La RR es aproximada
+(D-009).</li>
+<li><strong>Referencia con solo la CL50</strong> (sin intervalo, como
+suele publicarse): la RR50 se calcula igual, pero no tiene intervalo de
+confianza ni se puede saber si la CL50 es estadísticamente distinta. Se
+clasifica solo por la RR50, como hace el laboratorio: <strong>RR50 ≥ 2 →
+resistente</strong>; RR50 &lt; 2 → “susceptible o resistencia
+incipiente”, sin elegir entre las dos (D-027).</li>
+</ul>
+<p><strong>¿La CL50 es distinta de la referencia?</strong> Tres
+criterios, el principal elegible (por defecto el primero, D-012):</p>
+<ol type="1">
+<li>Los IC 95 % de las CL50 (con H y t) <strong>no se
+superponen</strong> (Sarli et al. 2021).</li>
+<li>El IC 95 % corregido de la RR50 no incluye 1.</li>
+<li>El IC 95 % sin H de la RR50 no incluye 1.</li>
+</ol>
+<p><strong>Clasificación</strong> (Castro-Janer et al. 2011), con la
+RR50 sin redondear:</p>
+<table>
+<thead>
+<tr>
+<th>CL50 distinta</th>
+<th>RR50</th>
+<th>Clasificación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No</td>
+<td>—</td>
+<td>Susceptible</td>
+</tr>
+<tr>
+<td>Sí</td>
+<td>&lt; 1</td>
+<td>Más susceptible que la referencia (D-010)</td>
+</tr>
+<tr>
+<td>Sí</td>
+<td>1 a &lt; 2</td>
+<td>Resistencia incipiente</td>
+</tr>
+<tr>
+<td>Sí</td>
+<td>≥ 2</td>
+<td>Resistente</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Código:</strong>
+<code>motor.resistencia.DiagnosticoResistencia</code>.</p>
+<h2 id="validación">9. Validación</h2>
+<p>Los casos de <code>src/test/resources/casos/</code> contienen datos
+reales y los valores que imprimió el software de referencia. Se comparan
+con una tolerancia de ±1 en el último dígito impreso. Todos
+coinciden:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Caso</th>
+<th>Qué valida</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>§12.1 Ivermectina, ejemplo del laboratorio</td>
+<td>C estimada, V completa, P9, límites al 99 %</td>
+</tr>
+<tr>
+<td>§12.2 chor.dat (manual del software de referencia)</td>
+<td>3 poblaciones, control sin muertos, pruebas LR, razones</td>
+</tr>
+<tr>
+<td>§12.3 Fipronil LIT 075</td>
+<td>C fija en el control, corrección con χ² no significativo</td>
+</tr>
+<tr>
+<td>§12.4 Ivermectina LIT 021</td>
+<td>heterogeneidad alta, límites al 99 % no confiables</td>
+</tr>
+<tr>
+<td>§12.5 LIT 021, corrida anterior</td>
+<td>otra versión de los datos (dosis perdida por el software de
+referencia)</td>
+</tr>
+<tr>
+<td>§12.6 Ivermectina LIT 023</td>
+<td>CL50 y P9</td>
+</tr>
+<tr>
+<td>§12.7 Fipronil LIT 015</td>
+<td>heterogeneidad alta</td>
+</tr>
+<tr>
+<td>§12.8 Fipronil LIT 018</td>
+<td>advertencia de pendiente no significativa</td>
+</tr>
+</tbody>
+</table>
+<p>Para correr la validación: <code>mvnw.cmd verify</code> (Windows) o
+<code>./mvnw verify</code>.</p>
+<h2 id="referencias">10. Referencias</h2>
+<ul>
+<li>Abbott, W.S. 1925. A method of computing the effectiveness of an
+insecticide. J. Econ. Entomol. 18: 265–267.</li>
+<li>Castro-Janer, E. et al. 2011. Determination of the susceptibility of
+<em>Rhipicephalus (Boophilus) microplus</em> to ivermectin and fipronil
+by larval immersion test (LIT) in Uruguay. Vet. Parasitol. 178:
+148–155.</li>
+<li>Finney, D.J. 1971. Probit Analysis, 3.ª ed. Cambridge University
+Press.</li>
+<li>Manual de usuario del software de referencia usado hasta ahora por
+el laboratorio (2003).</li>
+<li>Robertson, J.L., Preisler, H.K. 1992. Pesticide Bioassays with
+Arthropods. CRC Press.</li>
+<li>Sarli, M. et al. 2021. Successive treatments with ivermectin (3.15%)
+to control the tick <em>Rhipicephalus (Boophilus) microplus</em> in
+cattle. Ticks Tick-borne Dis. doi:10.1016/j.ttbdis.2021.101848.</li>
+<li>Savin, N.E., Robertson, J.L., Russell, R.M. 1977. A critical
+evaluation of bioassay in insecticide research: likelihood ratio tests
+of dose-mortality regression. Bull. Entomol. Soc. Am. 23: 257–266.</li>
+</ul>
+</body>
+</html>

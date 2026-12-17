@@ -61,7 +61,7 @@ java -jar target/cl50-0.1.0-SNAPSHOT.jar excel ejemplo.cl50 datos.xlsx
 |---|---|
 | [docs/MANUAL_USUARIO.md](docs/MANUAL_USUARIO.md) (+ PDF) | Laboratoristas: cómo usar el programa paso a paso |
 | [ESPECIFICACION.md](ESPECIFICACION.md) | Fuente de verdad: qué hace la app y por qué |
-| [docs/METODOS.md](docs/METODOS.md) | Fórmulas, referencias y dónde está cada una en el código |
+| [docs/METODOS.md](docs/METODOS.md) (+ PDF) | Cómo calcula el programa: resumen en palabras simples, cómo comprobar las cuentas, fórmulas, referencias y dónde está cada una en el código |
 | [docs/DECISIONES.md](docs/DECISIONES.md) | Por qué el código hace cosas que parecen errores. **Leer antes de "corregir" un cálculo** |
 | [CONTRIBUIR.md](CONTRIBUIR.md) | Reglas para modificar el código |
 | [CHANGELOG.md](CHANGELOG.md) | Cambios por versión |
@@ -89,4 +89,4 @@ ar.gob.inta.cl50
 
 ## Licencia
 
-Código abierto. Licencia a definir.
+Código abierto. Licencia a definir (ver ESPECIFICACION §16).

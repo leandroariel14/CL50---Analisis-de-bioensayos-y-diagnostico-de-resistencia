@@ -896,6 +896,11 @@ Agregados de la revisión:
     salir a **300 dpi** como mínimo, para que se pueda usar en publicaciones científicas.
     Hoy se exporta a la resolución de pantalla. Considerar también un formato vectorial (SVG o PDF),
     y revisar el tamaño de letras y líneas para que se lean impresos.
+12. **Tecleo muy rápido con la computadora cargada (baja prioridad):** la prueba `TecleoTest`
+    falló una vez en una corrida completa ("361" quedó "1"); repetida, pasa. Probablemente el
+    campo de edición se cerró entre dos teclas y la siguiente abrió una edición nueva. No se pudo
+    reproducir y se dejó de investigar por decisión del usuario (caso muy improbable con tecleo
+    humano). Si un laboratorista ve un número "recortado", retomar desde acá.
 
 ---
 
